@@ -1,11 +1,28 @@
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AppThemeProvider } from './theme';
+import { AuthProvider } from './auth/AuthProvider';
 
-function App() {
+export default function App() {
   return (
-    <div className="App">
-      <h1>Hello, World!</h1>
-    </div>
-  )
-}
+    <BrowserRouter>
+      <AppThemeProvider>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            
+            <Route
+              path="/risks"
+              element={
+                <ProtectedRoute>
+                  <RisksPage />
+                </ProtectedRoute>
+              }
+            />
 
-export default App
+            <Route path="*" element={<Navigate to="/risks" />} />
+          </Routes>
+        </AuthProvider>
+      </AppThemeProvider>
+    </BrowserRouter>
+  );
+}
