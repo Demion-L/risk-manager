@@ -15,7 +15,7 @@ async function seed() {
   await Category.deleteMany({});
   await Risk.deleteMany({});
 
-  console.log("🌱 Creating categories...");
+  console.log("Creating categories...");
   const categories = [];
   for (let i = 0; i < 20; i++) {
     const category = await Category.create({
