@@ -5,7 +5,9 @@ import {
   useRef,
   useCallback 
 } from "react";
+import { Navigate } from "react-router-dom";
 import { AuthContext, type AuthContextValue, type AuthMessage } from "./AuthContext";
+import { useAuth } from "./useAuth";
 
 const isBroadcastChannelSupported = () => {
   return typeof window !== 'undefined' && 'BroadcastChannel' in window;
@@ -159,4 +161,14 @@ const login = useCallback((username: string) => {
       {children}
     </AuthContext.Provider>
   );
+};
+
+export const ProtectedRoute = ({ children }: { children: ReactNode }) => {
+  const { user } = useAuth();
+
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
 };

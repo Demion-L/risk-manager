@@ -2,6 +2,7 @@ import { Box, Button, CircularProgress, Typography } from "@mui/material";
 import { useCategories } from "../hooks/useCategories";
 import { useDialogState } from "../hooks/useDialogState";
 import { useAuth } from "../auth/useAuth";
+import { PageNav } from "../components/PageNav";
 import { CategoryTable } from "../components/CategoryTable";
 import { CategoryDialog } from "../components/CategoryDialog";
 
@@ -38,12 +39,7 @@ export default function CategoriesPage() {
 
   return (
     <Box p={3}>
-      <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h4">Categories</Typography>
-        <Button variant="outlined" onClick={logout}>
-          Logout
-        </Button>
-      </Box>
+      <PageNav currentPage="categories" onLogout={logout} />
 
       <Box mb={2}>
         <Button variant="contained" onClick={handleOpenDialog}>

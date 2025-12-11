@@ -1,6 +1,10 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AppThemeProvider } from './theme';
 import { AuthProvider } from './auth/AuthProvider';
+import Login from './pages/Login';
+import RisksPage from './pages/RiskPage';
+import CategoriesPage from './pages/CategoriesPage';
+import { ProtectedRoute } from './auth/AuthProvider';
 
 export default function App() {
   return (
@@ -15,6 +19,15 @@ export default function App() {
               element={
                 <ProtectedRoute>
                   <RisksPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="/categories"
+              element={
+                <ProtectedRoute>
+                  <CategoriesPage />
                 </ProtectedRoute>
               }
             />

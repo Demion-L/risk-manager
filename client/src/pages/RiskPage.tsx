@@ -2,6 +2,7 @@ import { Box, Button, CircularProgress, Typography, Pagination } from "@mui/mate
 import { useRisks } from "../hooks/useRisks";
 import { useEditState } from "../hooks/useEditState";
 import { useAuth } from "../auth/useAuth";
+import { PageNav } from "../components/PageNav";
 import { RiskTable } from "../components/RiskTable";
 import { RiskDialog } from "../components/RiskDialog";
 import type { Risk } from "../types";
@@ -58,12 +59,7 @@ export default function RisksPage() {
 
   return (
     <Box p={3}>
-      <Box display="flex" justifyContent="space-between" mb={2}>
-        <Typography variant="h4">Risks</Typography>
-        <Button variant="outlined" onClick={logout}>
-          Logout
-        </Button>
-      </Box>
+      <PageNav currentPage="risks" onLogout={logout} />
 
       <Box mb={2}>
         <Button variant="contained" onClick={handleOpenCreate}>
