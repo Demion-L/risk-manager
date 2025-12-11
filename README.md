@@ -97,7 +97,7 @@ risk-manager/
 
 1. **Clone the repository**
 ```bash
-git clone <repository-url>
+git clone <git@github.com:Demion-L/risk-manager.git>
 cd risk-manager
 ```
 
