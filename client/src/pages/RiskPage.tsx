@@ -1,6 +1,6 @@
-import { useState } from "react";
 import { Box, Button, CircularProgress, Typography, Pagination } from "@mui/material";
 import { useRisks } from "../hooks/useRisks";
+import { useEditState } from "../hooks/useEditState";
 import { useAuth } from "../auth/useAuth";
 import { RiskTable } from "../components/RiskTable";
 import { RiskDialog } from "../components/RiskDialog";
@@ -21,23 +21,8 @@ export default function RisksPage() {
     deleteRisk,
   } = useRisks(10);
 
-  const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<Risk | null>(null);
-
-  const handleOpenCreate = () => {
-    setEditing(null);
-    setOpen(true);
-  };
-
-  const handleEdit = (risk: Risk) => {
-    setEditing(risk);
-    setOpen(true);
-  };
-
-  const handleCloseDialog = () => {
-    setEditing(null);
-    setOpen(false);
-  };
+  const { open, editing, handleOpenCreate, handleEdit, handleClose } =
+    useEditState<Risk>();
 
   const handleSubmit = async (payload: {
     name: string;
@@ -103,7 +88,7 @@ export default function RisksPage() {
         isEdit={Boolean(editing)}
         initial={editing ?? undefined}
         categories={categories}
-        onClose={handleCloseDialog}
+        onClose={handleClose}
         onSubmit={handleSubmit}
       />
     </Box>
