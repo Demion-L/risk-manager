@@ -13,3 +13,19 @@ export const CREATE_RISK = gql`
     }
   }
 `;
+
+export const UPDATE_RISK = gql`
+  mutation UpdateRisk($id: ID!, $input: UpdateRiskInput!) {
+    updateRisk(id: $id, input: $input) {
+      _id
+      name
+      description
+    }
+  }
+`;
+
+export const DELETE_RISK = gql`
+  mutation DeleteRisk($id: ID!) {
+    deleteRisk(id: $id)
+  }
+`;
