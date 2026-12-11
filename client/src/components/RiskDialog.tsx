@@ -34,7 +34,7 @@ export function RiskDialog({
 }: RiskDialogProps) {
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [categoryId, setCategoryId] = useState(initial?.category?._id ?? "");
+  const [categoryId, setCategoryId] = useState(initial?.category?.id ?? "");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();

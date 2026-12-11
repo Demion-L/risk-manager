@@ -12,7 +12,7 @@ import {
 type CategoryDialogProps = {
   open: boolean;
   onClose: () => void;
-  onSubmit: (payload: { name: string }) => Promise<void>;
+  onSubmit: (payload: { name: string; description?: string }) => Promise<void>;
 };
 
 export function CategoryDialog({
@@ -21,18 +21,21 @@ export function CategoryDialog({
   onSubmit,
 }: CategoryDialogProps) {
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
 
-    await onSubmit({ name });
+    await onSubmit({ name: name.trim(), description });
     setName("");
+    setDescription("");
     onClose();
   };
 
   const handleClose = () => {
     setName("");
+    setDescription("");
     onClose();
   };
 
@@ -49,6 +52,15 @@ export function CategoryDialog({
               value={name}
               onChange={(e) => setName(e.target.value)}
               fullWidth
+            />
+
+            <TextField
+              label="Description"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              fullWidth
+              multiline
+              rows={3}
             />
           </Stack>
         </DialogContent>

@@ -1,4 +1,9 @@
-export type Category = { _id: string; name: string };
+export type Category = {
+  id: string;
+  name: string;
+  description?: string;
+  createdBy: string;
+};
 
 export type Risk = {
   _id: string;
@@ -15,5 +20,8 @@ export type GetRisksResponse = {
 };
 
 export type GetCategoriesResponse = {
-  categories: Category[];
+  categories: {
+    items: Category[];
+    total: number;
+  };
 };

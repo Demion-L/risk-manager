@@ -8,7 +8,7 @@ export const GET_RISKS = gql`
         name
         description
         category {
-          _id
+          id
           name
         }
       }
@@ -18,10 +18,15 @@ export const GET_RISKS = gql`
 `;
 
 export const GET_CATEGORIES = gql`
-  query GetCategories {
-    categories {
-      _id
-      name
+  query GetCategories($page: Int, $limit: Int) {
+    categories(page: $page, limit: $limit) {
+      items {
+        id
+        name
+        description
+        createdBy
+      }
+      total
     }
   }
 `;

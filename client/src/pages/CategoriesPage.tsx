@@ -1,4 +1,4 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material";
+import { Box, Button, CircularProgress, Typography, Pagination } from "@mui/material";
 import { useCategories } from "../hooks/useCategories";
 import { useDialogState } from "../hooks/useDialogState";
 import { useAuth } from "../auth/useAuth";
@@ -8,12 +8,20 @@ import { CategoryDialog } from "../components/CategoryDialog";
 
 export default function CategoriesPage() {
   const { logout } = useAuth();
-  const { categories, loading, error, createCategory, deleteCategory } =
-    useCategories();
+  const {
+    categories,
+    pages,
+    page,
+    setPage,
+    loading,
+    error,
+    createCategory,
+    deleteCategory,
+  } = useCategories(10);
 
   const { open, handleOpenDialog, handleCloseDialog } = useDialogState();
 
-  const handleSubmit = async (payload: { name: string }) => {
+  const handleSubmit = async (payload: { name: string; description?: string }) => {
     await createCategory(payload);
   };
 
@@ -48,6 +56,16 @@ export default function CategoriesPage() {
       </Box>
 
       <CategoryTable categories={categories} onDelete={handleDelete} />
+
+      {pages > 1 && (
+        <Box display="flex" justifyContent="center" mt={2}>
+          <Pagination
+            count={pages}
+            page={page}
+            onChange={(_, value) => setPage(value)}
+          />
+        </Box>
+      )}
 
       <CategoryDialog
         open={open}

@@ -27,20 +27,24 @@ export function CategoryTable({ categories, onDelete }: CategoryTableProps) {
         <TableHead>
           <TableRow>
             <TableCell width="300px">Name</TableCell>
+            <TableCell>Description</TableCell>
+            <TableCell>Created by</TableCell>
             <TableCell>Delete</TableCell>
           </TableRow>
         </TableHead>
 
         <TableBody>
           {categories.map((c) => (
-            <TableRow key={c._id}>
+            <TableRow key={c.id}>
               <TableCell>{c.name}</TableCell>
+              <TableCell>{c.description}</TableCell>
+              <TableCell>{c.createdBy}</TableCell>
               <TableCell>
                 <Button
                   size="small"
                   color="error"
                   variant="outlined"
-                  onClick={() => handleDelete(c._id)}
+                  onClick={() => handleDelete(c.id)}
                 >
                   Delete
                 </Button>

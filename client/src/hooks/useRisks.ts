@@ -22,7 +22,10 @@ export function useRisks(initialLimit = 10) {
     fetchPolicy: "cache-and-network",
   });
 
-  const { data: catData } = useQuery<GetCategoriesResponse>(GET_CATEGORIES);
+  const { data: catData } = useQuery<GetCategoriesResponse>(
+    GET_CATEGORIES,
+    { variables: { page: 1, limit: 100 } }
+  );
 
   const [createRiskMutation] = useMutation(CREATE_RISK, {
     refetchQueries: [{ query: GET_RISKS, variables: { page, limit } }],
@@ -39,7 +42,7 @@ export function useRisks(initialLimit = 10) {
   const risks: Risk[] = data?.risks.items ?? [];
   const total: number = data?.risks.total ?? 0;
   const pages: number = Math.ceil(total / limit);
-  const categories: Category[] = catData?.categories ?? [];
+  const categories: Category[] = catData?.categories.items ?? [];
 
   const createRisk = (input: {
     name: string;

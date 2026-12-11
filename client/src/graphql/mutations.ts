@@ -7,7 +7,7 @@ export const CREATE_RISK = gql`
       name
       description
       category {
-        _id
+        id
         name
       }
     }
@@ -31,17 +31,19 @@ export const DELETE_RISK = gql`
 `;
 
 
-export const CREATE_CATEGORY = gql`
-  mutation CreateCategory($input: CategoryInput!) {
-    createCategory(input: $input) {
-      _id
+export const ADD_CATEGORY = gql`
+  mutation AddCategory($name: String!, $description: String, $createdBy: String!) {
+    addCategory(name: $name, description: $description, createdBy: $createdBy) {
+      id
       name
+      description
+      createdBy
     }
   }
 `;
 
-export const DELETE_CATEGORY = gql`
-  mutation DeleteCategory($id: ID!) {
-    deleteCategory(id: $id)
+export const REMOVE_CATEGORY = gql`
+  mutation RemoveCategory($id: ID!) {
+    removeCategory(id: $id)
   }
 `;
