@@ -30,6 +30,7 @@ export function RiskTable({ risks, onEdit, onDelete }: RiskTableProps) {
             <TableCell width="200px">Name</TableCell>
             <TableCell>Description</TableCell>
             <TableCell width="200px">Category</TableCell>
+            <TableCell>Status</TableCell>
             <TableCell>Edit</TableCell>
             <TableCell>Delete</TableCell>
           </TableRow>
@@ -37,10 +38,11 @@ export function RiskTable({ risks, onEdit, onDelete }: RiskTableProps) {
 
         <TableBody>
           {risks.map((risk) => (
-            <TableRow key={risk._id}>
+            <TableRow key={risk.id}>
               <TableCell>{risk.name}</TableCell>
               <TableCell>{risk.description}</TableCell>
               <TableCell>{risk.category?.name ?? "-"}</TableCell>
+              <TableCell>{risk.status}</TableCell>
               <TableCell>
                 <Button
                   size="small"
@@ -55,7 +57,7 @@ export function RiskTable({ risks, onEdit, onDelete }: RiskTableProps) {
                   size="small"
                   color="error"
                   variant="outlined"
-                  onClick={() => handleDelete(risk._id)}
+                  onClick={() => handleDelete(risk.id)}
                 >
                   Delete
                 </Button>

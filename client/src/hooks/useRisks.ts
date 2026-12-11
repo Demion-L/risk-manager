@@ -1,19 +1,17 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client/react";
 import { GET_RISKS, GET_CATEGORIES } from "../graphql/queries";
-import {
-  CREATE_RISK,
-  UPDATE_RISK,
-  DELETE_RISK,
-} from "../graphql/mutations";
+import { ADD_RISK, UPDATE_RISK_FIELD, REMOVE_RISK } from "../graphql/mutations";
 import type {
   GetRisksResponse,
   GetCategoriesResponse,
   Risk,
   Category,
 } from "../types";
+import { useAuth } from "../auth/useAuth";
 
 export function useRisks(initialLimit = 10) {
+  const { user } = useAuth();
   const [page, setPage] = useState(1);
   const limit = initialLimit;
 
@@ -22,21 +20,20 @@ export function useRisks(initialLimit = 10) {
     fetchPolicy: "cache-and-network",
   });
 
-  const { data: catData } = useQuery<GetCategoriesResponse>(
-    GET_CATEGORIES,
-    { variables: { page: 1, limit: 100 } }
-  );
-
-  const [createRiskMutation] = useMutation(CREATE_RISK, {
-    refetchQueries: [{ query: GET_RISKS, variables: { page, limit } }],
+  const { data: catData } = useQuery<GetCategoriesResponse>(GET_CATEGORIES, {
+    variables: { page: 1, limit: 100 },
   });
 
-  const [updateRiskMutation] = useMutation(UPDATE_RISK, {
-    refetchQueries: [{ query: GET_RISKS, variables: { page, limit } }],
+  const [addRiskMutation] = useMutation(ADD_RISK, {
+    refetchQueries: ["GetRisks"],
   });
 
-  const [deleteRiskMutation] = useMutation(DELETE_RISK, {
-    refetchQueries: [{ query: GET_RISKS, variables: { page, limit } }],
+  const [updateFieldMutation] = useMutation(UPDATE_RISK_FIELD, {
+    refetchQueries: ["GetRisks"],
+  });
+
+  const [removeRiskMutation] = useMutation(REMOVE_RISK, {
+    refetchQueries: ["GetRisks"],
   });
 
   const risks: Risk[] = data?.risks.items ?? [];
@@ -47,17 +44,30 @@ export function useRisks(initialLimit = 10) {
   const createRisk = (input: {
     name: string;
     description: string;
-    categoryId: string | null;
-  }) => createRiskMutation({ variables: { input } });
+    categoryId: string;
+  }) =>
+    addRiskMutation({
+      variables: { ...input, createdBy: user ?? "unknown" },
+    });
 
-  const updateRisk = (id: string, input: {
-    name: string;
-    description: string;
-    categoryId: string | null;
-  }) => updateRiskMutation({ variables: { id, input } });
+  // server can only edit one field per call, and category can't be changed
+  const updateRisk = async (
+    risk: Risk,
+    input: { name: string; description: string }
+  ) => {
+    if (input.name !== risk.name) {
+      await updateFieldMutation({
+        variables: { id: risk.id, field: "name", value: input.name },
+      });
+    }
+    if (input.description !== risk.description) {
+      await updateFieldMutation({
+        variables: { id: risk.id, field: "description", value: input.description },
+      });
+    }
+  };
 
-  const deleteRisk = (id: string) =>
-    deleteRiskMutation({ variables: { id } });
+  const deleteRisk = (id: string) => removeRiskMutation({ variables: { id } });
 
   return {
     risks,

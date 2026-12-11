@@ -4,9 +4,11 @@ export const GET_RISKS = gql`
   query GetRisks($page: Int!, $limit: Int!) {
     risks(page: $page, limit: $limit) {
       items {
-        _id
+        id
         name
         description
+        status
+        createdBy
         category {
           id
           name

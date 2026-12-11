@@ -28,10 +28,10 @@ export default function RisksPage() {
   const handleSubmit = async (payload: {
     name: string;
     description: string;
-    categoryId: string | null;
+    categoryId: string;
   }) => {
     if (editing) {
-      await updateRisk(editing._id, payload);
+      await updateRisk(editing, payload);
     } else {
       await createRisk(payload);
     }
@@ -80,6 +80,7 @@ export default function RisksPage() {
       )}
 
       <RiskDialog
+        key={editing?.id ?? "new"}
         open={open}
         isEdit={Boolean(editing)}
         initial={editing ?? undefined}

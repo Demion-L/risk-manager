@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDialogState } from "./useDialogState";
 
-export function useEditState<T extends { _id: string }>(
+export function useEditState<T extends { id: string }>(
   initialItem: T | null = null
 ) {
   const { open, handleOpenDialog, handleCloseDialog } = useDialogState();

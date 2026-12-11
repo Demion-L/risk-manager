@@ -20,7 +20,7 @@ type RiskDialogProps = {
   onSubmit: (payload: {
     name: string;
     description: string;
-    categoryId: string | null;
+    categoryId: string;
   }) => Promise<void>;
 };
 
@@ -38,12 +38,12 @@ export function RiskDialog({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!name.trim() || (!isEdit && !categoryId)) return;
 
     await onSubmit({
       name,
       description,
-      categoryId: categoryId || null,
+      categoryId,
     });
 
     setName("");
@@ -88,13 +88,14 @@ export function RiskDialog({
               onChange={setCategoryId}
               categories={categories}
               margin="dense"
+              disabled={isEdit}
             />
           </Stack>
         </DialogContent>
 
         <DialogActions>
           <Button onClick={handleClose}>Cancel</Button>
-          <Button type="submit" variant="contained" disabled={!name.trim()}>
+          <Button type="submit" variant="contained" disabled={!name.trim() || (!isEdit && !categoryId)}>
             {isEdit ? "Save" : "Create"}
           </Button>
         </DialogActions>

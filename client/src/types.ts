@@ -6,9 +6,11 @@ export type Category = {
 };
 
 export type Risk = {
-  _id: string;
+  id: string;
   name: string;
   description: string;
+  status: string;
+  createdBy: string;
   category?: Category;
 };
 

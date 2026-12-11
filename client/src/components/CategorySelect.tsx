@@ -7,6 +7,7 @@ type CategorySelectProps = {
   categories: Category[];
   fullWidth?: boolean;
   margin?: "dense" | "normal";
+  disabled?: boolean;
 };
 
 export function CategorySelect({
@@ -15,6 +16,7 @@ export function CategorySelect({
   categories,
   fullWidth = true,
   margin = "normal",
+  disabled = false,
 }: CategorySelectProps) {
   return (
     <TextField
@@ -25,8 +27,9 @@ export function CategorySelect({
       SelectProps={{ native: true }}
       fullWidth={fullWidth}
       margin={margin}
+      disabled={disabled}
     >
-      <option value="">No category</option>
+      <option value="">Select category</option>
       {categories.map((c) => (
         <option key={c.id} value={c.id}>
           {c.name}

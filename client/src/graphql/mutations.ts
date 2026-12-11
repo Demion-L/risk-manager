@@ -1,11 +1,23 @@
 import { gql } from "@apollo/client";
 
-export const CREATE_RISK = gql`
-  mutation CreateRisk($input: CreateRiskInput!) {
-    createRisk(input: $input) {
-      _id
+export const ADD_RISK = gql`
+  mutation AddRisk(
+    $name: String!
+    $description: String
+    $categoryId: ID!
+    $createdBy: String!
+  ) {
+    addRisk(
+      name: $name
+      description: $description
+      categoryId: $categoryId
+      createdBy: $createdBy
+    ) {
+      id
       name
       description
+      status
+      createdBy
       category {
         id
         name
@@ -14,22 +26,21 @@ export const CREATE_RISK = gql`
   }
 `;
 
-export const UPDATE_RISK = gql`
-  mutation UpdateRisk($id: ID!, $input: UpdateRiskInput!) {
-    updateRisk(id: $id, input: $input) {
-      _id
+export const UPDATE_RISK_FIELD = gql`
+  mutation UpdateRiskField($id: ID!, $field: String!, $value: String!) {
+    updateRiskField(id: $id, field: $field, value: $value) {
+      id
       name
       description
     }
   }
 `;
 
-export const DELETE_RISK = gql`
-  mutation DeleteRisk($id: ID!) {
-    deleteRisk(id: $id)
+export const REMOVE_RISK = gql`
+  mutation RemoveRisk($id: ID!) {
+    removeRisk(id: $id)
   }
 `;
-
 
 export const ADD_CATEGORY = gql`
   mutation AddCategory($name: String!, $description: String, $createdBy: String!) {
