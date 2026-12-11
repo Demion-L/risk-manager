@@ -10,17 +10,17 @@ Risk Manager is a modern CRUD application built with React, TypeScript, GraphQL,
 
 - **Risk Management**: Create, read, update, and delete risks
 - **Category Management**: Create and delete risk categories
-- **Risk-Category Association**: Assign risks to categories
+- **Risk-Category Association**: Assign risks to categories (category is required and cannot be changed after the risk is created)
 - **Authentication**: Secure login system with persistent sessions
 - **Multi-Tab Sync**: Automatic session synchronization across browser tabs
-- **Pagination**: Efficient data loading with configurable page sizes
+- **Pagination**: Paged risks and categories lists (page size is set in the hooks, 10 by default)
 - **Responsive UI**: Clean, modern Material-UI design
 - **Type Safety**: Full TypeScript support for type-safe development
 
 ## Tech Stack
 
 ### Frontend
-- **React 18** - UI framework
+- **React 19** - UI framework
 - **TypeScript** - Type safety
 - **Vite** - Build tool and dev server
 - **Material-UI (MUI)** - Component library
@@ -29,9 +29,8 @@ Risk Manager is a modern CRUD application built with React, TypeScript, GraphQL,
 
 ### Backend
 - **Node.js** - Runtime environment
-- **Express.js** - Web framework
 - **GraphQL** - API query language
-- **Apollo Server** - GraphQL server
+- **Apollo Server 3** - GraphQL server (endpoint `/graphql`)
 - **MongoDB** - NoSQL database
 - **TypeScript** - Type safety
 
@@ -81,9 +80,8 @@ risk-manager/
 │   │   │   └── Category.ts         # Category model
 │   │   └── seeds/
 │   │       └── seed.ts             # Database seeding
-│   └── package.json
 │
-└── package.json                     # Root package.json
+└── package.json                     # Root package.json (server scripts: dev, build, start, seed)
 ```
 
 ## Getting Started
@@ -103,25 +101,21 @@ cd risk-manager
 
 2. **Install dependencies**
 ```bash
-# Install root dependencies
+# Install root (server) dependencies
 npm install
 
 # Install client dependencies
 cd client && npm install && cd ..
-
-# Install server dependencies
-cd server && npm install && cd ..
 ```
 
 3. **Set up environment variables**
 
-Create `.env` files in both `client` and `server` directories:
+Create `.env` in the repo root (server) and optionally in `client`:
 
-**server/.env**
+**.env** (root)
 ```env
-MONGODB_URI=mongodb://localhost:27017/risk-manager
+MONGO_URI=mongodb://localhost:27017/risk-manager
 PORT=4000
-NODE_ENV=development
 ```
 
 **client/.env** (optional)
@@ -137,17 +131,14 @@ mongod
 
 5. **Seed the database (optional)**
 ```bash
-cd server
 npm run seed
-cd ..
 ```
 
 ### Running the Application
 
 **Development Mode:**
 ```bash
-# Terminal 1: Start the backend server
-cd server
+# Terminal 1: Start the backend server (from repo root)
 npm run dev
 
 # Terminal 2: Start the frontend dev server
@@ -162,9 +153,9 @@ The application will be available at `http://localhost:5173` (frontend) and `htt
 # Build frontend
 cd client
 npm run build
+cd ..
 
-# Build backend
-cd server
+# Build backend (from repo root)
 npm run build
 
 # Start production server
@@ -173,91 +164,61 @@ npm start
 
 ## API Documentation
 
-### GraphQL Queries
+GraphQL endpoint: `http://localhost:4000/graphql`. All ids are exposed as `id`.
 
-#### Get All Risks
+### Queries
+
+#### Risks (paged)
 ```graphql
-query GetRisks($page: Int!, $limit: Int!) {
-  risks(page: $page, limit: $limit) {
+query GetRisks($page: Int, $limit: Int, $search: String, $hideResolved: Boolean) {
+  risks(page: $page, limit: $limit, search: $search, hideResolved: $hideResolved) {
     items {
-      _id
+      id
       name
       description
+      status
+      createdBy
       category {
-        _id
+        id
         name
       }
+    }
+    total
+    page
+    limit
+  }
+}
+```
+
+#### Categories (paged)
+```graphql
+query GetCategories($page: Int, $limit: Int, $search: String) {
+  categories(page: $page, limit: $limit, search: $search) {
+    items {
+      id
+      name
+      description
+      createdBy
     }
     total
   }
 }
 ```
 
-#### Get All Categories
+### Mutations
+
 ```graphql
-query GetCategories {
-  categories {
-    _id
-    name
-  }
-}
+addRisk(name: String!, description: String, categoryId: ID!, status: String = "Unresolved", createdBy: String!): Risk!
+updateRiskField(id: ID!, field: String!, value: String!): Risk!   # field: "name" | "description"
+updateRiskStatus(id: ID!, status: String!): Risk!                 # "Resolved" | "Unresolved"
+removeRisk(id: ID!): Boolean!
+
+addCategory(name: String!, description: String, createdBy: String!): Category!
+updateCategoryField(id: ID!, field: String!, value: String!): Category!
+removeCategory(id: ID!): Boolean!
 ```
 
-### GraphQL Mutations
-
-#### Create Risk
-```graphql
-mutation CreateRisk($input: CreateRiskInput!) {
-  createRisk(input: $input) {
-    _id
-    name
-    description
-    category {
-      _id
-      name
-    }
-  }
-}
-```
-
-#### Update Risk
-```graphql
-mutation UpdateRisk($id: ID!, $input: UpdateRiskInput!) {
-  updateRisk(id: $id, input: $input) {
-    _id
-    name
-    description
-    category {
-      _id
-      name
-    }
-  }
-}
-```
-
-#### Delete Risk
-```graphql
-mutation DeleteRisk($id: ID!) {
-  deleteRisk(id: $id)
-}
-```
-
-#### Create Category
-```graphql
-mutation CreateCategory($input: CreateCategoryInput!) {
-  createCategory(input: $input) {
-    _id
-    name
-  }
-}
-```
-
-#### Delete Category
-```graphql
-mutation DeleteCategory($id: ID!) {
-  deleteCategory(id: $id)
-}
-```
+The client sends the logged in username in the `x-user` header and uses it as `createdBy`.
 
 ## Architecture & Patterns
 
@@ -284,12 +245,12 @@ mutation DeleteCategory($id: ID!) {
 
 **GraphQL Schema:**
 - Strongly typed schema with input types for mutations
-- Pagination support for risk queries
+- Pagination, search and `hideResolved` filter for risks, pagination and search for categories
 - Category association for risks
 
 **Database Models:**
-- Risk - Stores risk information with optional category reference
-- Category - Stores category information
+- Risk - Stores name, description, status (`Resolved`/`Unresolved`), createdBy and a required category reference
+- Category - Stores name, description and createdBy
 
 **Data Loading:**
 - DataLoader pattern for efficient category loading (prevents N+1 queries)
